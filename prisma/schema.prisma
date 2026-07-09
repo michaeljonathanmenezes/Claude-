@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// SQLite has no native enum support in Prisma, so Role and AffiliateStatus
+// are plain strings constrained by the app (see src/lib/constants.ts):
+// Role: "ADMIN" | "AFFILIATE"
+// AffiliateStatus: "PENDING" | "APPROVED" | "REJECTED"
+
+model User {
+  id               String            @id @default(cuid())
+  name             String
+  email            String            @unique
+  passwordHash     String
+  role             String            @default("AFFILIATE")
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  affiliateProfile AffiliateProfile?
+}
+
+model AffiliateProfile {
+  id              String    @id @default(cuid())
+  userId          String    @unique
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tiktokHandle    String
+  phone           String?
+  followersCount  Int       @default(0)
+  niche           String
+  status          String    @default("PENDING")
+  rejectionReason String?
+  reviewedAt      DateTime?
+  reviewedBy      String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
